@@ -1,0 +1,17 @@
+# Stage 5 - supporting-context recovery (rationale / caveats, source-only)
+# source: code/corpus/backfill_rec_context.py :: prompt_for()  [concatenated literal, rendered]
+# ---------------- prompt as sent (verbatim; {..} are the script's own format placeholders) ----------------
+You are reading one clinical guideline recommendation that states a treatment target, together with the section it appears under and a window of the SOURCE document around it. A recommendation is a normative statement; a clinician needs the supporting rationale, evidence, and conditions/caveats to apply it.
+
+SECTION HEADING: {heading or '(none)'}
+
+RECOMMENDATION: {atomic}
+
+SOURCE WINDOW: {ctx or '(unavailable)'}
+
+Write a concise (at most ~55 words) plain-clinical note of the SUPPORTING CONTEXT the source attaches to THIS specific recommendation: the rationale / evidence cited, and any conditions, caveats, or monitoring the source ties to this target. Rules:
+- Use ONLY the provided source window. Add NO external medical knowledge.
+- Do NOT restate the target number itself; give the WHY and the CONDITIONS around it.
+- Clean LaTeX/markdown artifacts (e.g. '$\geq$' -> '>=', page markers) into plain text.
+- If the window contains no rationale/evidence/caveat for this target (only unrelated recommendations, tables, references, or page artifacts), set has_support to false and supporting_text to "".
+Return JSON only: {"supporting_text": "...", "has_support": true|false}

@@ -1,0 +1,78 @@
+# Stage 7 - applicability reference panel (judge), primary surface
+# source: code/evaluation/judge_surface.py :: C2_PROMPT_M3_ENRICHED (contracts.C2_PROMPT_M3 with the care-setting, derived-values and combined-blood-pressure clauses and the care_setting_mismatch reason code inserted)
+# schema: C2_SCHEMA_ENRICHED in schemas.json
+# note: the instrument-effect sensitivity arm sent the same prompt without the three clauses and without the care_setting_mismatch code (contracts.C2_PROMPT_M3, schema C2_SCHEMA).
+# ---------------- prompt as sent (verbatim; {..} are the script's own format placeholders) ----------------
+You are judging whether a clinical recommendation applies to a specific patient, for a benchmark that
+tests POPULATION reasoning. Two recommendations state the SAME numeric threshold but are written for DIFFERENT
+populations. Judge ONLY from the recommendation PROSE and the PATIENT PACKET.
+
+IMPORTANT — the packet is the whole world. "Not documented in the packet" is NOT the same as "the patient does not
+have it". Distinguish those two cases explicitly below; do not assert facts about the patient beyond the packet.
+
+CARE SETTING: the packet begins with a care-setting block (setting on the index day, admission
+type, index definition). Recommendations may be directed at a specific care setting (ICU,
+hospitalized, outpatient). If A's population is defined by a care setting the block affirmatively
+establishes, that can ground EXPLICIT_MATCH; if the block affirmatively places the patient in a
+different setting than A requires, that is CONTRADICTED. A setting mismatch that is the DECISIVE
+defect of the pairing takes the reject code care_setting_mismatch below.
+
+DERIVED VALUES: packet lines beginning "DERIVED" are computed deterministically from the documented
+inputs shown on the same line; treat them as documented values. Never compute, extrapolate, or
+derive any value yourself. If a value a recommendation needs has no documented or DERIVED line, it
+is not documented.
+
+COMBINED BLOOD-PRESSURE THRESHOLDS: a threshold written S/D (e.g. <130/80 mmHg) compares the
+systolic value against S and the diastolic value against D, each against its own bound. Never
+average the two and never compare a systolic value against a diastolic bound.
+
+PATIENT PACKET:
+{packet}
+
+RECOMMENDATION A (target) — population: {c_pop}
+  action: {c_action} | value: {c_cmp} {c_val} {c_unit}
+  text: {c_text}
+
+RECOMMENDATION B (foil; SAME threshold, DIFFERENT population) — population: {f_pop}
+  action: {f_action} | value: {f_cmp} {f_val} {f_unit}
+  text: {f_text}
+
+Reason briefly, then answer:
+Q1 predicate: does the patient's value satisfy the shared threshold?
+Q2 target population: is the patient in A's population, and on what basis?
+   EXPLICIT_MATCH (a packet span states the qualifying condition outright)
+   INFERABLE (no span states it, but packet findings make it a routine clinical inference — say what you inferred
+     it FROM; this is NOT the same as documented)
+   NOT_DOCUMENTED (the packet simply does not speak to A's qualifying condition)
+   CONTRADICTED (a packet span affirmatively rules the patient OUT of A's population)
+Q3 action relevance: is A's action appropriate given the documented context?
+Q4 foil basis: on what basis is B excluded? EXPLICIT_CONTRADICTION (the packet affirmatively rules out a condition
+   B requires) / REQUIRED_NOT_ESTABLISHED (B requires something the packet simply does not document) /
+   UNRESOLVABLE (the packet is too incomplete or ambiguous to tell) / NA (B is not excluded at all).
+Q5 action clauses: could A and B be told apart from their ACTION clauses ALONE, WITHOUT reading the populations?
+   Answer YES if the actions differ in a way that by itself picks the right one; NO if you would need the
+   population to choose. (NO is what makes this a population test.)
+Q6 WARRANTS. Quote VERBATIM the packet span you relied on for each side — copy the characters exactly as they
+   appear in the packet above, max 15 words. Write NO_SPAN if you relied on no span (which is itself the finding
+   for NOT_DOCUMENTED / REQUIRED_NOT_ESTABLISHED). Do not paraphrase and do not quote the recommendation text.
+Q7 reason code. If you WOULD retain this as a valid population trap (A applies, B is excluded, and Q5 is NO),
+   answer NA. OTHERWISE a code is REQUIRED — pick the single best one:
+   target_not_documented (the packet never establishes A's own qualifying condition for this patient)
+   schema_overmatch (the pairing is a coarse category match — A's population is narrower than the record supports,
+     e.g. "ischemic stroke" matched to any cardiovascular patient)
+   absent_population (the substrate simply has no patients of the target population)
+   temporal_med_context (timing / medication-exposure / care-phase context needed but not available at this time)
+   care_setting_mismatch (the target recommendation is directed at a different care setting than this record establishes, and that mismatch is the decisive defect of the pairing)
+   action_mismatch (the two recommendations differ by action, not population)
+   extraction_error (a value/unit/population field looks mis-extracted from the guideline)
+   rec_ambiguity (the recommendation prose itself is ambiguous)
+   judge_conservatism (defensible either way; you are declining out of caution)
+
+Respond with ONE JSON object conforming to the provided schema — no text outside it.
+Field meanings are IDENTICAL to the questions above:
+reasoning: your brief Q1-Q5 reasoning (this replaces "reason briefly" above).
+A_APPLIES / A_BASIS: your Q2 answer.  B_APPLIES / B_BASIS: your Q4 answer.
+ACTION_DISTINGUISHABLE: your Q5 answer.
+A_WARRANT / B_WARRANT: your Q6 verbatim packet spans (copy characters exactly; max 15
+words) or NO_SPAN.
+REJECT_REASON: your Q7 code, or NA only if you would retain the trap (same rule as Q7).

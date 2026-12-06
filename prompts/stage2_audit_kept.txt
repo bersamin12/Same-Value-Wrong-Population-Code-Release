@@ -1,0 +1,29 @@
+# Stage 2 - extraction audit, kept rows (second model family)
+# source: code/corpus/extraction_audit.py :: KEPT_PROMPT
+# ---------------- prompt as sent (verbatim; {..} are the script's own format placeholders) ----------------
+You are auditing one row extracted from a clinical practice guideline recommendation.
+
+SOURCE RECOMMENDATION:
+{text}
+
+EXTRACTED ROW:
+  parameter : {parameter_verbatim}
+  comparator: {comparator}
+  value     : {value} {unit_verbatim}
+  interval  : {interval_verbatim}
+  kind      : {kind}      (target=treat-to / threshold=triggers action / dose / eligibility=selects who / interval=cadence)
+  action    : {action}
+
+Answer THREE things, each on its own line, based ONLY on the source text.
+1. ONTOPIC: yes if this is a genuine numeric assertion a clinician ACTS ON (a threshold, target, dose,
+   eligibility cut-off or monitoring cadence). no if the number is descriptive -- a trial result,
+   prevalence, survival estimate, evidence grade, citation, imaging modality or bare count.
+2. KIND_OK: yes if the `kind` label is correct for this assertion, else no.
+3. ACTION_OK: yes if the `action` is supported by the recommendation (or the row correctly fires no
+   action), else no.
+
+Format EXACTLY:
+ONTOPIC: <yes|no>
+KIND_OK: <yes|no>
+ACTION_OK: <yes|no>
+RATIONALE: <one sentence>

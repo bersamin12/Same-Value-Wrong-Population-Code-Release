@@ -1,0 +1,27 @@
+# Stage 3 - population-axis labelling (initial target set)
+# source: code/corpus/population_axes.py :: PROMPT
+# ---------------- prompt as sent (verbatim; {..} are the script's own format placeholders) ----------------
+You are structuring the POPULATION a clinical-guideline recommendation was written for.
+Read the recommendation and fill six independent axes. Judge ONLY the population the target applies
+to — not the patient in front of you. If the text does not state an axis, use "unspecified"/"general"/
+"none". Do not infer a risk tier or measurement method that is not stated or strongly implied.
+
+AXES
+- disease_context : the disease group(s) the target is set for (diabetes, ckd, ascvd_established, hf,
+  hypertension_only, dyslipidaemia_only, or general). A target inside a diabetes guideline for its
+  general diabetic population is "diabetes". Multiple allowed.
+- risk_tier       : low / moderate / high / very_high / unspecified. very_high and high are DISJOINT
+  tiers, not nested. Only set if the text names a risk stratum.
+- age_band        : paediatric / adult / elderly / unspecified (elderly = explicitly >=65 or "older").
+- state           : pregnancy / dialysis / frailty / none (special physiologic states).
+- care_phase      : acute (acute event / hospital management) / chronic (ongoing) /
+  secondary_prevention (after an established event, ongoing prevention) / unspecified.
+- measurement_basis: standardized_office (automated/unattended/SPRINT-style) / routine_office /
+  unspecified. Only set standardized_office if the guideline predicates the target on it.
+
+RECOMMENDATION
+  Source: {org} {year} — parameter {param}
+  Stated population: {pop}
+  Text: {text}
+
+Return the six axes.

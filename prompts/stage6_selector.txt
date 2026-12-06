@@ -1,0 +1,26 @@
+# Stage 6 - candidate selection (applicability selector / reader arm)
+# source: code/evaluation/selector.py :: read_prompt()  [line list rendered as a template]
+# note: under the evaluation protocol the response schema (SELECTOR_SCHEMA_M3 in schemas.json)
+#       admits pick_index ONLY, so the 'reason' field named in the prompt is never returned.
+# note: candidate text is rendered to at most 8000 characters (cap asserted non-binding).
+# placeholders (rendered from the script's own f-strings, so they show the source expressions):
+#   {v.get('age')} {v.get('sex')}          -> the patient's age and sex
+#   {', '.join(v.get('cm_flags') ...)}      -> comorbidity flags, or 'none recorded'
+#   {'; '.join(v.get('past_medical_history') ...)} -> problem list, or 'none recorded'
+#   {t.get('org')} / {b.value_str(t)}       -> candidate's publishing organisation / comparator+value+unit
+#   {V.full_text(t, ft)[:cap]}              -> candidate's full recommendation text, capped at {cap}
+# ---------------- prompt as sent (verbatim; {..} are the script's own format placeholders) ----------------
+You are matching a guideline {param} target to a patient's POPULATION (not topical relevance).
+A target written for a population the patient is NOT a member of does not apply, even if it states a common number. Screening/prevention targets apply to those who do not yet have the disease; negations exclude.
+
+PATIENT: {v.get('age')} {v.get('sex')}
+  conditions : {', '.join(v.get('cm_flags') or []) or 'none recorded'}
+  problem list: {'; '.join(v.get('past_medical_history') or []) or 'none recorded'}
+
+CANDIDATE {param} TARGETS:
+  [{i}] {t.get('org')}  {b.value_str(t)}  | population: {t.get('population')}
+       text: "{V.full_text(t, ft)[:cap]}"
+  ... one pair of lines per candidate, in the seeded order ...
+
+Pick the ONE candidate whose target applies to THIS patient's population.
+Respond with JSON only: {"pick_index": <integer index>, "reason": "<short>"}

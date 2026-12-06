@@ -1,0 +1,19 @@
+# Stage A3 - action reader (one reader over every arm; only the retrieved excerpts differ,
+#            each excerpt rendered to at most 2000 characters)
+# source: code/evaluation/action_reader.py :: READER_PROMPT
+# schema: READER_SCHEMA_M3 in schemas.json
+# ---------------- prompt as sent (verbatim; {..} are the script's own format placeholders) ----------------
+You are advising on ONE patient. Below are excerpts retrieved from clinical guidelines.
+List which ACTIONS the guidelines direct FOR THIS PATIENT — an action counts only if the excerpt's threshold is
+actually crossed by the patient's values AND the patient matches the population it addresses.
+
+PATIENT
+{vignette}
+
+RETRIEVED EXCERPTS
+{excerpts}
+
+ACTION VOCABULARY (choose only from these keys):
+{vocab}
+
+Return JSON {"applicable": [<action keys that apply to THIS patient>]}. Empty list if none apply.

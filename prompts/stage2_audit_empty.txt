@@ -1,0 +1,16 @@
+# Stage 2 - extraction audit, empty extractions (second model family)
+# source: code/corpus/extraction_audit.py :: EMPTY_PROMPT
+# ---------------- prompt as sent (verbatim; {..} are the script's own format placeholders) ----------------
+You are auditing a clinical practice guideline recommendation that an extractor decided
+contains NO numeric clinical assertion a clinician acts on.
+
+RECOMMENDATION:
+{text}
+
+Does it in fact state at least one numeric assertion a clinician acts on -- a threshold, treatment
+target, drug dose, numeric eligibility cut-off (e.g. an age), or a monitoring cadence with a number?
+Descriptive numbers (trial results, prevalence, evidence grades, citations, counts) do NOT count.
+
+Format EXACTLY:
+MISSED: <yes|no>
+RATIONALE: <one sentence; if yes, name the assertion>

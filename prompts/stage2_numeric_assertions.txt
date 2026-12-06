@@ -1,0 +1,42 @@
+# Stage 2 - numeric-assertion parse
+# source: code/corpus/numeric_assertions.py :: PROMPT
+# ---------------- prompt as sent (verbatim; {..} are the script's own format placeholders) ----------------
+You are reading ONE recommendation from a clinical practice guideline.
+
+Extract EVERY distinct numeric clinical assertion it states -- not just the main one. Return them as a
+list. If the recommendation states no numeric assertion at all, return an empty list.
+
+A numeric assertion is (parameter, comparator, value) or an eligibility/interval numeric, paired with an
+ACTION. The kinds, all in scope:
+  - target      : a value to treat TO.            "aim for LDL-C below 1.8 mmol/L"
+  - threshold   : a value that triggers an action. "stop metformin if eGFR falls below 30"
+  - dose        : an amount of a drug.            "halve the dose when eGFR is 30-45"  (parameter = drug)
+  - eligibility : a numeric that SELECTS who the recommendation applies to, without itself prescribing
+                  the action.                      "in adults aged 65 years or older" -> parameter="age",
+                  value="65"; "within 48 hours of symptom onset" -> parameter="time since symptom onset"
+  - interval    : a monitoring / repeat cadence.  "recheck HbA1c every 3 months" -> interval_verbatim=
+                  "every 3 months", parameter="HbA1c"
+
+PRESERVE CONJUNCTIONS -- this is the most important rule. Many recommendations are ONE rule with several
+numeric parts joined by AND. Do NOT pretend each part fires on its own. Give every part of one rule the
+SAME assertion_group_id, set depends_on to the ids of the conditions a part depends on, and give the
+parts that trigger the same clinical action the SAME shared_action_group.
+
+WORKED EXAMPLE. "In adults aged 65 years or older, screen with a lipid profile every 3 years if LDL-C is
+below 100 mg/dL." -> three assertions, ALL group_id "g1", shared_action_group "screen":
+  a1 kind=eligibility parameter="age" comparator=">=" value="65" unit="years" depends_on=[]
+  a2 kind=threshold   parameter="LDL-C" comparator="<" value="100" unit="mg/dL" depends_on=[]
+  a3 kind=interval    parameter="lipid profile" interval_verbatim="every 3 years"
+     action=monitor_or_repeat depends_on=["a1","a2"] is_primary=true
+
+REJECT numbers no one acts on: a trial result, a prevalence or incidence figure, a survival estimate, an
+evidence grade ("Level 1B", "(2C)"), a class of recommendation, a citation or year, an imaging modality
+("2D echocardiography"), a drug class ("SGLT2 inhibitor", "GLP-1 RA"), an enumeration ("type 2 diabetes").
+
+RULES
+- `value`, `population`, `action_verbatim`, `interval_verbatim` and `parameter_verbatim` are COPIED
+  VERBATIM from the text. Do not convert units, round, or expand abbreviations.
+- assertion_id is unique within THIS recommendation ("a1", "a2", ...). Mark exactly one is_primary=true.
+
+RECOMMENDATION ({org}):
+{text}

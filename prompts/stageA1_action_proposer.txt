@@ -1,0 +1,28 @@
+# Stage A1 - action-set proposer (two families; union of proposals)
+# source: code/evaluation/action_reference.py :: PROPOSE_PROMPT
+# schema: C3_PROPOSE_SCHEMA in schemas.json
+# ---------------- prompt as sent (verbatim; {..} are the script's own format placeholders) ----------------
+You are building a reference answer from PRIMARY guideline text. Below is a patient, then
+numbered excerpts taken verbatim from clinical guideline documents that mention {param} near a threshold this
+patient's value crosses. Decide which ACTIONS the guidelines direct FOR THIS PATIENT — an action counts only if
+(a) the patient's {param} = {value} {unit} actually crosses the stated threshold AND (b) the patient matches the
+population the excerpt is written for. Ignore excerpts that are about a different population or that the value
+does not actually trigger.
+
+CRITICAL — PARAMETER IDENTITY: the triggering threshold or numeric goal MUST be about {param} itself (in {unit}).
+An excerpt may also mention OTHER parameters' targets — e.g. a blood-pressure goal (130/80 mmHg), an LDL/lipid
+goal (mg/dL, mmol/L), or an eGFR cutoff (mL/min) — that co-occur in the same passage. Those are NOT {param}
+actions: do NOT propose an action whose numeric target belongs to a different parameter than {param}.
+
+PATIENT
+{vignette}
+
+EXCERPTS
+{excerpts}
+
+ACTION VOCABULARY (choose only from these):
+{vocab}
+
+Return JSON: {"applicable": [{"action": <one of the vocabulary keys>, "windows": [<excerpt numbers>],
+"why": "<short reason this applies to THIS patient>"}]}. Include an action at most once. If none apply,
+return an empty list.

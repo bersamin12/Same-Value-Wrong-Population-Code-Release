@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+
+# Environment & credentials
+.env
+.env.*
+*.pem
+*.key
+
+# Excluded data, guidelines, caches, and outputs
+data/
+datasets/
+guidelines/
+manifest/
+output/
+reports/
+caches/
+*.pdf
+*.csv
+*.parquet
+*.pkl
+*.pt
+*.gguf
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/

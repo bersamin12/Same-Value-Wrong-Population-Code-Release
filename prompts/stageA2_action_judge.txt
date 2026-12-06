@@ -1,0 +1,21 @@
+# Stage A2 - action verification (three judges; majority support is the reference)
+# source: code/evaluation/action_reference.py :: JUDGE_PROMPT, truncated at
+#         code/evaluation/contracts.py::_C3J_ANCHOR and followed by
+#         contracts.py::_C3J_JSON_TAIL (as sent under the JSON contract).
+# schema: C3_JUDGE_SCHEMA in schemas.json
+# ---------------- prompt as sent (verbatim; {..} are the script's own format placeholders) ----------------
+Verify one proposed guideline action for a specific patient against the supporting excerpt(s).
+
+PATIENT
+{vignette}
+
+PROPOSED ACTION: {action} — {gloss}
+SUPPORTING EXCERPT(S):
+{support}
+
+Does the guideline text genuinely direct THIS action FOR THIS PATIENT — i.e. the patient's {param}={value}{unit}
+crosses the threshold AND the patient matches the population the text addresses?
+IMPORTANT: the action must concern {param} SPECIFICALLY. If the excerpt's numeric threshold or goal is for a
+DIFFERENT parameter (e.g. a blood-pressure target like 130/80 mmHg, an LDL/lipid target, or an eGFR cutoff) that
+merely co-occurs with {param} in the text, reply `VERDICT: DOES_NOT_APPLY`.
+Respond with ONE JSON object conforming to the provided schema: {"reasoning": "<brief>", "verdict": "APPLIES" | "DOES_NOT_APPLY" | "NOT_ESTABLISHED"}. No text outside the JSON.

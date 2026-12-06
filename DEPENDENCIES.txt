@@ -1,0 +1,13 @@
+The synthetic example (`synthetic_example.py` and `scoring_metrics.py`) runs
+with Python 3.10 or later and uses the standard library.
+
+The study scripts in `code/` use the following packages and services.
+
+- Python >= 3.10
+- Core scientific/data stack: NumPy, pandas, SciPy, scikit-learn
+- Model/retrieval infrastructure (stage-dependent): boto3, neo4j, sentence-transformers, PyTorch, requests, python-dotenv, tiktoken
+- Local sensitivity runs (`code/local/`): loopback llama.cpp server and local open-weight model checkpoints
+- Bedrock stages (`code/evaluation/`): Amazon Bedrock API access
+
+The package list is unpinned. See the paper's appendix for the model identifiers,
+embedding checkpoints, and settings used in the study.

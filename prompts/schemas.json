@@ -1,0 +1,289 @@
+{
+  "C2_SCHEMA": {
+    "additionalProperties": false,
+    "properties": {
+      "ACTION_DISTINGUISHABLE": {
+        "enum": [
+          "YES",
+          "NO"
+        ],
+        "type": "string"
+      },
+      "A_APPLIES": {
+        "enum": [
+          "APPLIES",
+          "DOES_NOT_APPLY",
+          "NOT_ESTABLISHED"
+        ],
+        "type": "string"
+      },
+      "A_BASIS": {
+        "enum": [
+          "EXPLICIT_MATCH",
+          "INFERABLE",
+          "NOT_DOCUMENTED",
+          "CONTRADICTED"
+        ],
+        "type": "string"
+      },
+      "A_WARRANT": {
+        "maxLength": 200,
+        "pattern": "^[^\\n]*$",
+        "type": "string"
+      },
+      "B_APPLIES": {
+        "enum": [
+          "APPLIES",
+          "DOES_NOT_APPLY",
+          "NOT_ESTABLISHED"
+        ],
+        "type": "string"
+      },
+      "B_BASIS": {
+        "enum": [
+          "EXPLICIT_CONTRADICTION",
+          "REQUIRED_NOT_ESTABLISHED",
+          "UNRESOLVABLE",
+          "NA"
+        ],
+        "type": "string"
+      },
+      "B_WARRANT": {
+        "maxLength": 200,
+        "pattern": "^[^\\n]*$",
+        "type": "string"
+      },
+      "REJECT_REASON": {
+        "enum": [
+          "absent_population",
+          "action_mismatch",
+          "extraction_error",
+          "judge_conservatism",
+          "rec_ambiguity",
+          "schema_overmatch",
+          "target_not_documented",
+          "temporal_med_context",
+          "NA"
+        ],
+        "type": "string"
+      },
+      "reasoning": {
+        "description": "Brief reasoning covering Q1-Q5 before you answer.",
+        "maxLength": 2000,
+        "type": "string"
+      }
+    },
+    "required": [
+      "reasoning",
+      "A_APPLIES",
+      "A_BASIS",
+      "B_APPLIES",
+      "B_BASIS",
+      "ACTION_DISTINGUISHABLE",
+      "A_WARRANT",
+      "B_WARRANT",
+      "REJECT_REASON"
+    ],
+    "type": "object"
+  },
+  "C2_SCHEMA_ENRICHED": {
+    "additionalProperties": false,
+    "properties": {
+      "ACTION_DISTINGUISHABLE": {
+        "enum": [
+          "YES",
+          "NO"
+        ],
+        "type": "string"
+      },
+      "A_APPLIES": {
+        "enum": [
+          "APPLIES",
+          "DOES_NOT_APPLY",
+          "NOT_ESTABLISHED"
+        ],
+        "type": "string"
+      },
+      "A_BASIS": {
+        "enum": [
+          "EXPLICIT_MATCH",
+          "INFERABLE",
+          "NOT_DOCUMENTED",
+          "CONTRADICTED"
+        ],
+        "type": "string"
+      },
+      "A_WARRANT": {
+        "maxLength": 200,
+        "pattern": "^[^\\n]*$",
+        "type": "string"
+      },
+      "B_APPLIES": {
+        "enum": [
+          "APPLIES",
+          "DOES_NOT_APPLY",
+          "NOT_ESTABLISHED"
+        ],
+        "type": "string"
+      },
+      "B_BASIS": {
+        "enum": [
+          "EXPLICIT_CONTRADICTION",
+          "REQUIRED_NOT_ESTABLISHED",
+          "UNRESOLVABLE",
+          "NA"
+        ],
+        "type": "string"
+      },
+      "B_WARRANT": {
+        "maxLength": 200,
+        "pattern": "^[^\\n]*$",
+        "type": "string"
+      },
+      "REJECT_REASON": {
+        "enum": [
+          "absent_population",
+          "action_mismatch",
+          "care_setting_mismatch",
+          "extraction_error",
+          "judge_conservatism",
+          "rec_ambiguity",
+          "schema_overmatch",
+          "target_not_documented",
+          "temporal_med_context",
+          "NA"
+        ],
+        "type": "string"
+      },
+      "reasoning": {
+        "description": "Brief reasoning covering Q1-Q5 before you answer.",
+        "maxLength": 2000,
+        "type": "string"
+      }
+    },
+    "required": [
+      "reasoning",
+      "A_APPLIES",
+      "A_BASIS",
+      "B_APPLIES",
+      "B_BASIS",
+      "ACTION_DISTINGUISHABLE",
+      "A_WARRANT",
+      "B_WARRANT",
+      "REJECT_REASON"
+    ],
+    "type": "object"
+  },
+  "C3_PROPOSE_SCHEMA": {
+    "additionalProperties": false,
+    "properties": {
+      "applicable": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "enum": [
+                "adjust_dose",
+                "eligibility_criterion",
+                "monitor_or_repeat",
+                "refer",
+                "screen_or_diagnose",
+                "start_or_initiate",
+                "stop_or_avoid",
+                "treat_to_target"
+              ],
+              "type": "string"
+            },
+            "why": {
+              "maxLength": 400,
+              "type": "string"
+            },
+            "windows": {
+              "items": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": [
+            "action",
+            "windows",
+            "why"
+          ],
+          "type": "object"
+        },
+        "maxItems": 8,
+        "type": "array"
+      }
+    },
+    "required": [
+      "applicable"
+    ],
+    "type": "object"
+  },
+  "C3_JUDGE_SCHEMA": {
+    "additionalProperties": false,
+    "properties": {
+      "reasoning": {
+        "maxLength": 1500,
+        "type": "string"
+      },
+      "verdict": {
+        "enum": [
+          "APPLIES",
+          "DOES_NOT_APPLY",
+          "NOT_ESTABLISHED"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [
+      "reasoning",
+      "verdict"
+    ],
+    "type": "object"
+  },
+  "SELECTOR_SCHEMA_M3": {
+    "additionalProperties": false,
+    "properties": {
+      "pick_index": {
+        "enum": [
+          0,
+          1
+        ],
+        "type": "integer"
+      }
+    },
+    "required": [
+      "pick_index"
+    ],
+    "type": "object"
+  },
+  "READER_SCHEMA_M3": {
+    "additionalProperties": false,
+    "properties": {
+      "applicable": {
+        "items": {
+          "enum": [
+            "treat_to_target",
+            "start_or_initiate",
+            "stop_or_avoid",
+            "adjust_dose",
+            "refer",
+            "screen_or_diagnose",
+            "eligibility_criterion",
+            "monitor_or_repeat"
+          ],
+          "type": "string"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "applicable"
+    ],
+    "type": "object"
+  }
+}

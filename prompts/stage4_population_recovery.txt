@@ -1,0 +1,13 @@
+# Stage 4 - population recovery (extractive; only when the population is unstated)
+# source: code/corpus/backfill_populations.py :: prompt_for()  [concatenated literal, rendered]
+# ---------------- prompt as sent (verbatim; {..} are the script's own format placeholders) ----------------
+You are reading one clinical guideline recommendation that states a treatment target, together with the SECTION it appears under and nearby source text. Guideline targets are population-specific: the same number can be written for a specific patient group (a condition, a cardiovascular risk stratum, an age band, a genetic condition, etc.).
+
+SECTION HEADING: {heading or '(none)'}
+
+RECOMMENDATION: {atomic}
+
+NEARBY SOURCE TEXT: {ctx or '(unavailable)'}
+
+State the specific patient population this target is written for, taken from the heading or context (e.g. 'adults with CKD', 'low cardiovascular risk (<5%)', 'patients with heterozygous familial hypercholesterolaemia'). If the target is genuinely general within its disease area with no narrower sub-population, set population to 'general'. Set basis to where you found it: section_heading, recommendation_text, or general.
+Return JSON only: {"population": "...", "basis": "section_heading|recommendation_text|general"}
